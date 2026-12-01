@@ -4,4 +4,4 @@
   Fatma Gülsüm Orak 455147
 
   Veri Tabanı : MySQL
-  Backend : Spring Boot 
+  Backend : Node.js
