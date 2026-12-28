@@ -1,0 +1,20 @@
+DROP DATABASE IF EXISTS otel;
+CREATE DATABASE otel CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
+USE otel;
+CREATE TABLE OdaTipi(id INT AUTO_INCREMENT PRIMARY KEY, ad VARCHAR(30) NOT NULL UNIQUE, kapasite INT NOT NULL CHECK(kapasite>0), aciklama VARCHAR(255), temel_fiyat DECIMAL(10,2) NOT NULL);
+CREATE TABLE Oda(id INT AUTO_INCREMENT PRIMARY KEY, oda_no VARCHAR(10) NOT NULL UNIQUE, kat INT NOT NULL, oda_tipi_id INT NOT NULL, durum ENUM('bos','dolu','temizlikte','bakimda') NOT NULL DEFAULT 'bos', FOREIGN KEY(oda_tipi_id) REFERENCES OdaTipi(id));
+CREATE TABLE SezonFiyati(id INT AUTO_INCREMENT PRIMARY KEY, oda_tipi_id INT NOT NULL, baslangic DATE NOT NULL, bitis DATE NOT NULL, fiyat DECIMAL(10,2) NOT NULL, CHECK(bitis>=baslangic), FOREIGN KEY(oda_tipi_id) REFERENCES OdaTipi(id));
+CREATE TABLE Misafir(id INT AUTO_INCREMENT PRIMARY KEY, ad VARCHAR(50) NOT NULL, soyad VARCHAR(50) NOT NULL, kimlik_no VARCHAR(20) NOT NULL UNIQUE, telefon VARCHAR(20), eposta VARCHAR(100) NOT NULL UNIQUE, dogum_tarihi DATE);
+CREATE TABLE Personel(id INT AUTO_INCREMENT PRIMARY KEY, ad VARCHAR(50) NOT NULL, soyad VARCHAR(50) NOT NULL, gorev ENUM('resepsiyon','kat_gorevlisi','yonetici') NOT NULL, ise_giris DATE NOT NULL);
+CREATE TABLE Kullanici(id INT AUTO_INCREMENT PRIMARY KEY, kullanici_adi VARCHAR(100) NOT NULL UNIQUE, sifre_hash VARCHAR(100) NOT NULL, rol ENUM('misafir','resepsiyon','yonetici') NOT NULL, misafir_id INT, personel_id INT, FOREIGN KEY(misafir_id) REFERENCES Misafir(id), FOREIGN KEY(personel_id) REFERENCES Personel(id));
+CREATE TABLE Rezervasyon(id INT AUTO_INCREMENT PRIMARY KEY, misafir_id INT NOT NULL, oda_id INT NOT NULL, giris DATE NOT NULL, cikis DATE NOT NULL, kisi INT NOT NULL, durum ENUM('beklemede','onayli','iptal','tamamlandi') NOT NULL DEFAULT 'beklemede', oda_ucreti DECIMAL(10,2), olusturma DATETIME DEFAULT CURRENT_TIMESTAMP, CHECK(cikis>giris), CHECK(kisi>0), FOREIGN KEY(misafir_id) REFERENCES Misafir(id), FOREIGN KEY(oda_id) REFERENCES Oda(id));
+CREATE TABLE Konaklama(id INT AUTO_INCREMENT PRIMARY KEY, rezervasyon_id INT NOT NULL UNIQUE, giris_zamani DATETIME NOT NULL, cikis_zamani DATETIME, personel_id INT NOT NULL, FOREIGN KEY(rezervasyon_id) REFERENCES Rezervasyon(id), FOREIGN KEY(personel_id) REFERENCES Personel(id));
+CREATE TABLE EkHizmet(id INT AUTO_INCREMENT PRIMARY KEY, ad VARCHAR(50) NOT NULL, birim_fiyat DECIMAL(10,2) NOT NULL);
+CREATE TABLE KonaklamaHizmeti(id INT AUTO_INCREMENT PRIMARY KEY, konaklama_id INT NOT NULL, ek_hizmet_id INT NOT NULL, adet INT NOT NULL CHECK(adet>0), birim_fiyat DECIMAL(10,2) NOT NULL, tarih DATE NOT NULL, FOREIGN KEY(konaklama_id) REFERENCES Konaklama(id), FOREIGN KEY(ek_hizmet_id) REFERENCES EkHizmet(id));
+CREATE TABLE Odeme(id INT AUTO_INCREMENT PRIMARY KEY, konaklama_id INT NOT NULL, tutar DECIMAL(10,2) NOT NULL CHECK(tutar>0), tur ENUM('nakit','kart') NOT NULL, tarih DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(konaklama_id) REFERENCES Konaklama(id));
+CREATE TABLE TemizlikKaydi(id INT AUTO_INCREMENT PRIMARY KEY, oda_id INT NOT NULL, personel_id INT NOT NULL, tarih DATETIME DEFAULT CURRENT_TIMESTAMP, durum ENUM('basladi','tamamlandi') NOT NULL, FOREIGN KEY(oda_id) REFERENCES Oda(id), FOREIGN KEY(personel_id) REFERENCES Personel(id));
+CREATE TABLE IslemLog(id INT AUTO_INCREMENT PRIMARY KEY, tablo VARCHAR(30), islem VARCHAR(10), kayit_id INT, detay VARCHAR(255), zaman DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX ix_rez_oda_tarih ON Rezervasyon(oda_id,giris,cikis);
+CREATE INDEX ix_rez_giris ON Rezervasyon(giris);
+CREATE INDEX ix_rez_cikis ON Rezervasyon(cikis);
+-- oda_no ve eposta UNIQUE oldugu icin zaten indekslidir.
