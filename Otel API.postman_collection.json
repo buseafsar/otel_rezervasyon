@@ -1,0 +1,147 @@
+{
+  "info": {
+    "_postman_id": "b2601605-a4c7-4bee-8386-830c77c5dba7",
+    "name": "Otel API",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "61093893",
+    "_collection_link": "https://go.postman.co/collection/61093893-b2601605-a4c7-4bee-8386-830c77c5dba7?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "oda test",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_07os}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"oda_id\": 1, \"giris\": \"2027-05-10\", \"cikis\": \"2027-05-13\", \"kisi\": 2 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/rezervasyonlar",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "rezervasyonlar"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "misafir giris",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"kullanici_adi\": \"test@example.com\", \"sifre\": \"deneme1234\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/auth/giris",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "auth",
+            "giris"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "rezarvasyon giris",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"ad\": \"Test\",\r\n  \"soyad\": \"Misafir\",\r\n  \"kimlik_no\": \"TEST999\",\r\n  \"telefon\": \"05000000000\",\r\n  \"eposta\": \"test@example.com\",\r\n  \"dogum_tarihi\": \"2000-01-01\",\r\n  \"sifre\": \"deneme1234\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/auth/kayit",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "auth",
+            "kayit"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Yonetici giris",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"kullanici_adi\": \"yonetici\",\r\n  \"sifre\": \"3841\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/auth/giris",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "auth",
+            "giris"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_07os",
+      "secret": true
+    }
+  ]
+}
